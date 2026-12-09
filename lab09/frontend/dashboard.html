@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Gestión Académica</title>
+    <link href="/frontend/css/styles.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+    <!-- Barra superior con tus 3 pestañas y cierre de sesión -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark px-3">
+        <span class="navbar-brand fw-semibold">Sistema Académico</span>
+        <div class="navbar-nav me-auto" id="nav-tabs" role="tablist">
+            <button class="nav-link active" id="tab-estudiantes" data-bs-toggle="tab" data-bs-target="#panel-estudiantes" type="button">Estudiantes</button>
+            <button class="nav-link" id="tab-cursos" data-bs-toggle="tab" data-bs-target="#panel-cursos" type="button">Cursos</button>
+            <button class="nav-link" id="tab-admins" data-bs-toggle="tab" data-bs-target="#panel-admins" type="button">Administradores</button>
+        </div>
+        <div class="d-flex align-items-center gap-3">
+            <span id="admin-actual" class="text-light small"></span>
+            <button id="btn-logout" class="btn btn-outline-light btn-sm">Cerrar sesión</button>
+        </div>
+    </nav>
+
+    <main class="container my-4">
+        <div id="alerta-global" class="alert d-none" role="alert"></div>
+
+        <div class="tab-content">
+            <!-- PANEL 1: ESTUDIANTES -->
+            <div class="tab-pane fade show active" id="panel-estudiantes">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="mb-0">Listado de Estudiantes</h5>
+                    <button class="btn btn-primary btn-sm" id="btn-nuevo-estudiante">+ Nuevo Estudiante</button>
+                </div>
+                <div class="card shadow-sm">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Nombre</th>
+                                    <th>Correo</th>
+                                    <th>Carrera</th>
+                                    <th class="text-end">Acción</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabla-estudiantes"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PANEL 2: CURSOS -->
+            <div class="tab-pane fade" id="panel-cursos">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="mb-0">Listado de Cursos</h5>
+                    <button class="btn btn-primary btn-sm" id="btn-nuevo-curso">+ Nuevo Curso</button>
+                </div>
+                <div class="card shadow-sm">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Código</th>
+                                    <th>Nombre</th>
+                                    <th>Créditos</th>
+                                    <th class="text-end">Acción</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabla-cursos"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PANEL 3: ADMINISTRADORES -->
+            <div class="tab-pane fade" id="panel-admins">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="mb-0">Administradores Registrados</h5>
+                    <button class="btn btn-primary btn-sm" id="btn-nuevo-admin">+ Registrar Administrador</button>
+                </div>
+                <div class="card shadow-sm">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Usuario</th>
+                                    <th>Correo</th>
+                                    <th>Creado por</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabla-admins"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- MODAL ESTUDIANTE + MATRÍCULAS (Boceto 3) -->
+    <div class="modal fade" id="modalEstudiante" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalEstudianteTitulo">Detalle de Estudiante</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="form-estudiante">
+                        <input type="hidden" id="est-id">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Nombre</label>
+                                <input type="text" class="form-control" id="est-nombre" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Correo</label>
+                                <input type="email" class="form-control" id="est-email" required>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Carrera</label>
+                                <input type="text" class="form-control" id="est-carrera" required>
+                            </div>
+                        </div>
+                        <div class="d-flex justify-content-between mt-3">
+                            <button type="button" id="btn-eliminar-estudiante" class="btn btn-outline-danger btn-sm">Eliminar</button>
+                            <div class="d-flex gap-2">
+                                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancelar</button>
+                                <button type="submit" class="btn btn-success btn-sm">Aceptar</button>
+                            </div>
+                        </div>
+                    </form>
+
+                    <!-- Sección Matrículas del Estudiante -->
+                    <div id="seccion-matriculas-estudiante" class="mt-4 pt-3 border-top">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <h6 class="mb-0">Matrículas del Estudiante</h6>
+                            <button type="button" id="btn-toggle-matriculas" class="btn btn-outline-primary btn-sm">VER Cursos</button>
+                        </div>
+
+                        <div id="contenedor-matriculas-detalle" class="d-none">
+                            <div class="table-responsive mb-3">
+                                <table class="table table-sm table-bordered mb-0">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>Curso</th>
+                                            <th>Estado</th>
+                                            <th class="text-end">Quitar</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tabla-matriculas-estudiante"></tbody>
+                                </table>
+                            </div>
+
+                            <label class="form-label small fw-semibold">Añadir curso</label>
+                            <div class="input-group input-group-sm">
+                                <select class="form-select" id="select-curso-matricular"></select>
+                                <button class="btn btn-primary" type="button" id="btn-matricular-curso">Matricular</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL CURSO -->
+    <div class="modal fade" id="modalCurso" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalCursoTitulo">Detalle de Curso</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="form-curso">
+                        <input type="hidden" id="cur-id">
+                        <div class="mb-3">
+                            <label class="form-label">Código</label>
+                            <input type="text" class="form-control" id="cur-codigo" placeholder="IS-105" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Nombre</label>
+                            <input type="text" class="form-control" id="cur-nombre" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Créditos</label>
+                            <input type="number" class="form-control" id="cur-creditos" min="1" required>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <button type="button" id="btn-eliminar-curso" class="btn btn-outline-danger btn-sm">Eliminar</button>
+                            <div class="d-flex gap-2">
+                                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancelar</button>
+                                <button type="submit" class="btn btn-success btn-sm">Aceptar</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL REGISTRAR ADMINISTRADOR -->
+    <div class="modal fade" id="modalAdmin" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Registrar Nuevo Administrador</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="form-admin">
+                        <div class="mb-3">
+                            <label class="form-label">Usuario (Nombre)</label>
+                            <input type="text" class="form-control" id="adm-nombre" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Correo</label>
+                            <input type="email" class="form-control" id="adm-email" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Contraseña</label>
+                            <input type="password" class="form-control" id="adm-password" minlength="6" required>
+                        </div>
+                        <div class="d-flex justify-content-end gap-2">
+                            <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancelar</button>
+                            <button type="submit" class="btn btn-success btn-sm">Registrar</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script type="module" src="./js/dashboard.js"></script>
+</body>
+</html>
