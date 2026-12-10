@@ -1,0 +1,37 @@
+:root {
+    --bs-body-font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+body {
+    background-color: #f4f6f9;
+    color: #212529;
+}
+
+/* Enfoque limpio en inputs y input-groups */
+.form-control:focus {
+    border-color: #212529;
+    box-shadow: 0 0 0 0.2rem rgba(33, 37, 41, 0.12);
+}
+
+.input-group:focus-within .input-group-text {
+    border-color: #212529;
+    color: #212529 !important;
+}
+
+/* Tarjetas y tablas del panel */
+.card {
+    transition: box-shadow 0.2s ease-in-out;
+}
+
+.table thead th {
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    font-weight: 600;
+    color: #6c757d;
+    border-bottom-width: 1px;
+}
+
+.table tbody td {
+    vertical-align: middle;
+}
