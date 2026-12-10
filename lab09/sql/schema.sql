@@ -4,6 +4,15 @@ DROP TABLE IF EXISTS cursos CASCADE;
 DROP TABLE IF EXISTS estudiantes CASCADE;
 DROP TABLE IF EXISTS administradores CASCADE;
 
+CREATE TABLE IF NOT EXISTS "user_sessions" (
+  "sid" varchar NOT NULL COLLATE "default",
+  "sess" json NOT NULL,
+  "expire" timestamp(6) NOT NULL,
+  CONSTRAINT "session_pkey" PRIMARY KEY ("sid") NOT DEFERRABLE INITIALLY IMMEDIATE
+) WITH (OIDS=FALSE);
+
+CREATE INDEX IF NOT EXISTS "IDX_session_expire" ON "user_sessions" ("expire");
+
 -- 1. Tabla de Administradores (con relación autorreferencial)
 CREATE TABLE administradores (
     id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
