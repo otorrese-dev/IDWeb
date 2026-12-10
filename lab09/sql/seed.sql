@@ -9,4 +9,4 @@ INSERT INTO cursos (codigo, nombre, creditos) VALUES
 
 INSERT INTO matriculas (estudiante_id, curso_id, estado) VALUES
     (1, 1, 'activo'),
-    (1, 2, 'activo'),
+    (1, 2, 'activo');
