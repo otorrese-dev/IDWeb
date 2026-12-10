@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "description": "API REST de Gestión Académica - Laboratorio 09",
   "main": "src/server.js",
+  "engines": {
+    "node": ">=20.0.0"
+  },
   "scripts": {
     "start": "node src/server.js",
     "server": "node src/server.js",

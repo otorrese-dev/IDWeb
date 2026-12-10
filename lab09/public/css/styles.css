@@ -1,37 +1,144 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+
 :root {
-    --bs-body-font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --bs-body-font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --bs-primary: #4338ca;
+    --bs-primary-rgb: 67, 56, 202;
+    --surface-bg: #f8fafc;
+    --ink-dark: #0f172a;
+    --accent-indigo: #4338ca;
+    --accent-indigo-hover: #3730a3;
 }
 
 body {
-    background-color: #f4f6f9;
-    color: #212529;
+    background-color: var(--surface-bg);
+    color: var(--ink-dark);
+    -webkit-font-smoothing: antialiased;
 }
 
-/* Enfoque limpio en inputs y input-groups */
-.form-control:focus {
-    border-color: #212529;
-    box-shadow: 0 0 0 0.2rem rgba(33, 37, 41, 0.12);
+/* Fondo sutil con cuadrícula radial para el Login */
+.login-backdrop {
+    background-color: #f1f5f9;
+    background-image:
+        radial-gradient(at 15% 15%, rgba(67, 56, 202, 0.08) 0px, transparent 50%),
+        radial-gradient(at 85% 85%, rgba(15, 23, 42, 0.08) 0px, transparent 50%),
+        radial-gradient(#cbd5e1 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 24px 24px;
+}
+
+.login-card {
+    border: 1px solid rgba(226, 232, 240, 0.9);
+    box-shadow: 0 20px 25px -5px rgba(15, 23, 42, 0.06), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
+}
+
+.brand-badge {
+    width: 52px;
+    height: 52px;
+    background: linear-gradient(135deg, #1e293b 0%, #4338ca 100%);
+    box-shadow: 0 8px 16px -4px rgba(67, 56, 202, 0.35);
+}
+
+/* Botón principal índigo académico */
+.btn-accent {
+    background-color: var(--accent-indigo);
+    border-color: var(--accent-indigo);
+    color: #ffffff;
+    font-weight: 500;
+    transition: all 0.18s ease;
+}
+
+.btn-accent:hover,
+.btn-accent:focus {
+    background-color: var(--accent-indigo-hover);
+    border-color: var(--accent-indigo-hover);
+    color: #ffffff;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(67, 56, 202, 0.25);
+}
+
+/* Inputs refinados */
+.form-control,
+.form-select {
+    border-color: #cbd5e1;
+    font-size: 0.925rem;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--accent-indigo);
+    box-shadow: 0 0 0 0.22rem rgba(67, 56, 202, 0.14);
+}
+
+.input-group-text {
+    border-color: #cbd5e1;
+    background-color: #f8fafc;
 }
 
 .input-group:focus-within .input-group-text {
-    border-color: #212529;
-    color: #212529 !important;
+    border-color: var(--accent-indigo);
+    color: var(--accent-indigo) !important;
 }
 
-/* Tarjetas y tablas del panel */
-.card {
-    transition: box-shadow 0.2s ease-in-out;
+/* Navbar y navegación por píldoras */
+.navbar-academic {
+    background-color: #0f172a;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+}
+
+.navbar-academic .nav-pills .nav-link {
+    color: #94a3b8;
+    border-radius: 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    padding: 0.45rem 0.9rem;
+    transition: all 0.15s ease;
+}
+
+.navbar-academic .nav-pills .nav-link:hover {
+    color: #f8fafc;
+    background-color: rgba(255, 255, 255, 0.07);
+}
+
+.navbar-academic .nav-pills .nav-link.active {
+    color: #ffffff;
+    background-color: var(--accent-indigo);
+    box-shadow: 0 2px 8px rgba(67, 56, 202, 0.4);
+}
+
+/* Franja superior contextual del Dashboard */
+.dashboard-banner {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 65%, #312e81 100%);
+}
+
+/* Tarjetas y tablas modernas */
+.card-elevated {
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 4px 6px -1px rgba(15, 23, 42, 0.03), 0 2px 4px -2px rgba(15, 23, 42, 0.03);
 }
 
 .table thead th {
-    font-size: 0.78rem;
+    background-color: #f8fafc;
+    font-size: 0.74rem;
     text-transform: uppercase;
-    letter-spacing: 0.04em;
-    font-weight: 600;
-    color: #6c757d;
-    border-bottom-width: 1px;
+    letter-spacing: 0.06em;
+    font-weight: 700;
+    color: #64748b;
+    border-bottom: 1px solid #e2e8f0;
+    padding-top: 0.85rem;
+    padding-bottom: 0.85rem;
 }
 
 .table tbody td {
-    vertical-align: middle;
+    padding-top: 0.85rem;
+    padding-bottom: 0.85rem;
+    border-bottom-color: #f1f5f9;
+    font-size: 0.92rem;
+}
+
+.table-hover tbody tr {
+    transition: background-color 0.12s ease;
+}
+
+.table-hover tbody tr:hover {
+    background-color: #f8fafc;
 }
