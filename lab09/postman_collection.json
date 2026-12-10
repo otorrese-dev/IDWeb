@@ -1,0 +1,1216 @@
+{
+  "info": {
+    "name": "Lab09 - Gestión Académica",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Flujo completo de la API. Definir admin_email y admin_password antes de ejecutar. base_url debe terminar en /."
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "https://id-web-lbxy.vercel.app/"
+    },
+    {
+      "key": "admin_email",
+      "value": ""
+    },
+    {
+      "key": "admin_password",
+      "value": ""
+    },
+    {
+      "key": "run_id",
+      "value": ""
+    },
+    {
+      "key": "estudiante_id",
+      "value": ""
+    },
+    {
+      "key": "curso_id",
+      "value": ""
+    },
+    {
+      "key": "matricula_id",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "0. Preparación",
+      "item": [
+        {
+          "name": "Salud del servidor",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}api/health"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "[\"estudiante_id\", \"curso_id\", \"matricula_id\"].forEach(k => pm.collectionVariables.unset(k));",
+                  "pm.collectionVariables.set(\"run_id\", Date.now().toString(36));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Estado 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Respuesta JSON con ok=true\", () => pm.expect(pm.response.json().ok).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cerrar sesión previa",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{base_url}}api/auth/logout"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Estado 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Respuesta JSON con ok=true\", () => pm.expect(pm.response.json().ok).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "1. Acceso sin sesión y login inválido",
+      "item": [
+        {
+          "name": "Sesión sin login",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}api/auth/sesion"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Estado 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Respuesta JSON con ok=false\", () => pm.expect(pm.response.json().ok).to.eql(false));",
+                  "pm.test(\"Incluye mensaje de error\", () => pm.expect(pm.response.json().mensaje).to.be.a(\"string\").and.not.empty);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar estudiantes sin sesión",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}api/estudiantes"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Estado 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Respuesta JSON con ok=false\", () => pm.expect(pm.response.json().ok).to.eql(false));",
+                  "pm.test(\"Incluye mensaje de error\", () => pm.expect(pm.response.json().mensaje).to.be.a(\"string\").and.not.empty);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear curso sin sesión",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}api/cursos",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"codigo\": \"PM-{{run_id}}\", \"nombre\": \"Curso Postman {{run_id}}\", \"creditos\": 3}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Estado 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Respuesta JSON con ok=false\", () => pm.expect(pm.response.json().ok).to.eql(false));",
+                  "pm.test(\"Incluye mensaje de error\", () => pm.expect(pm.response.json().mensaje).to.be.a(\"string\").and.not.empty);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar matrículas sin sesión",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}api/matriculas"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Estado 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Respuesta JSON con ok=false\", () => pm.expect(pm.response.json().ok).to.eql(false));",
+                  "pm.test(\"Incluye mensaje de error\", () => pm.expect(pm.response.json().mensaje).to.be.a(\"string\").and.not.empty);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login con datos vacíos",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}api/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\": \"\", \"password\": \"\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Estado 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Respuesta JSON con ok=false\", () => pm.expect(pm.response.json().ok).to.eql(false));",
+                  "pm.test(\"Incluye mensaje de error\", () => pm.expect(pm.response.json().mensaje).to.be.a(\"string\").and.not.empty);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login sin cuerpo",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{base_url}}api/auth/login"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Estado 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Respuesta JSON con ok=false\", () => pm.expect(pm.response.json().ok).to.eql(false));",
+                  "pm.test(\"Incluye mensaje de error\", () => pm.expect(pm.response.json().mensaje).to.be.a(\"string\").and.not.empty);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login con credenciales inválidas",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}api/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\": \"nadie.{{run_id}}@example.com\", \"password\": \"incorrecta\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Estado 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Respuesta JSON con ok=false\", () => pm.expect(pm.response.json().ok).to.eql(false));",
+                  "pm.test(\"Incluye mensaje de error\", () => pm.expect(pm.response.json().mensaje).to.be.a(\"string\").and.not.empty);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. Autenticación",
+      "item": [
+        {
+          "name": "Login de administrador",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}api/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\": \"{{admin_email}}\", \"password\": \"{{admin_password}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Estado 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Respuesta JSON con ok=true\", () => pm.expect(pm.response.json().ok).to.eql(true));",
+                  "pm.test(\"Devuelve el admin sin password_hash\", () => {",
+                  "    const admin = pm.response.json().admin;",
+                  "    pm.expect(admin).to.have.property(\"id\");",
+                  "    pm.expect(admin).to.not.have.property(\"password_hash\");",
+                  "});",
+                  "pm.test(\"Entrega la cookie de sesión\", () => pm.expect(pm.cookies.has(\"lab09.sid\")).to.be.true);",
+                  "// Sin sesión no tiene sentido continuar",
+                  "if (pm.response.code !== 200) { pm.execution.setNextRequest(null); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Verificar sesión",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}api/auth/sesion"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Estado 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Respuesta JSON con ok=true\", () => pm.expect(pm.response.json().ok).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2b. Registro de administradores (validaciones)",
+      "item": [
+        {
+          "name": "Registrar con datos vacíos",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}api/administradores",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nombre\": \"\", \"email\": \"\", \"password\": \"\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Estado 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Respuesta JSON con ok=false\", () => pm.expect(pm.response.json().ok).to.eql(false));",
+                  "pm.test(\"Incluye mensaje de error\", () => pm.expect(pm.response.json().mensaje).to.be.a(\"string\").and.not.empty);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Registrar correo duplicado",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}api/administradores",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nombre\": \"Duplicado\", \"email\": \"{{admin_email}}\", \"password\": \"Temporal123\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Estado 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"Respuesta JSON con ok=false\", () => pm.expect(pm.response.json().ok).to.eql(false));",
+                  "pm.test(\"Incluye mensaje de error\", () => pm.expect(pm.response.json().mensaje).to.be.a(\"string\").and.not.empty);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3. Estudiantes",
+      "item": [
+        {
+          "name": "Listar estudiantes",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}api/estudiantes"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Estado 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Respuesta JSON con ok=true\", () => pm.expect(pm.response.json().ok).to.eql(true));",
+                  "pm.test(\"estudiantes es un arreglo\", () => pm.expect(pm.response.json().estudiantes).to.be.an(\"array\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear con datos vacíos",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}api/estudiantes",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nombre\": \"\", \"email\": \"\", \"carrera\": \"\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Estado 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Respuesta JSON con ok=false\", () => pm.expect(pm.response.json().ok).to.eql(false));",
+                  "pm.test(\"Incluye mensaje de error\", () => pm.expect(pm.response.json().mensaje).to.be.a(\"string\").and.not.empty);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear estudiante",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}api/estudiantes",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nombre\": \"Prueba Postman {{run_id}}\", \"email\": \"pm.{{run_id}}@example.com\", \"carrera\": \"Ingeniería de Sistemas\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Estado 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Respuesta JSON con ok=true\", () => pm.expect(pm.response.json().ok).to.eql(true));",
+                  "if (pm.response.code === 201) { pm.collectionVariables.set(\"estudiante_id\", pm.response.json().estudiante.id); }",
+                  "pm.test(\"Devuelve el id creado\", () => pm.expect(pm.response.json().estudiante.id).to.be.a(\"number\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear estudiante duplicado",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}api/estudiantes",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nombre\": \"Prueba Postman {{run_id}}\", \"email\": \"pm.{{run_id}}@example.com\", \"carrera\": \"Ingeniería de Sistemas\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Estado 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"Respuesta JSON con ok=false\", () => pm.expect(pm.response.json().ok).to.eql(false));",
+                  "pm.test(\"Incluye mensaje de error\", () => pm.expect(pm.response.json().mensaje).to.be.a(\"string\").and.not.empty);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Editar estudiante",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}api/estudiantes/{{estudiante_id}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nombre\": \"Prueba Editada {{run_id}}\", \"email\": \"pm.{{run_id}}@example.com\", \"carrera\": \"Ciencia de la Computación\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Estado 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Respuesta JSON con ok=true\", () => pm.expect(pm.response.json().ok).to.eql(true));",
+                  "pm.test(\"Guarda la nueva carrera\", () => pm.expect(pm.response.json().estudiante.carrera).to.eql(\"Ciencia de la Computación\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Editar con datos vacíos",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}api/estudiantes/{{estudiante_id}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Estado 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Respuesta JSON con ok=false\", () => pm.expect(pm.response.json().ok).to.eql(false));",
+                  "pm.test(\"Incluye mensaje de error\", () => pm.expect(pm.response.json().mensaje).to.be.a(\"string\").and.not.empty);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Obtener estudiante editado",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}api/estudiantes/{{estudiante_id}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Estado 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Respuesta JSON con ok=true\", () => pm.expect(pm.response.json().ok).to.eql(true));",
+                  "pm.test(\"El cambio persiste\", () => pm.expect(pm.response.json().estudiante.nombre).to.eql(\"Prueba Editada \" + pm.collectionVariables.get(\"run_id\")));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "4. Cursos",
+      "item": [
+        {
+          "name": "Listar cursos",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}api/cursos"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Estado 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Respuesta JSON con ok=true\", () => pm.expect(pm.response.json().ok).to.eql(true));",
+                  "pm.test(\"cursos es un arreglo\", () => pm.expect(pm.response.json().cursos).to.be.an(\"array\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear con datos vacíos",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}api/cursos",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"codigo\": \"\", \"nombre\": \"\", \"creditos\": \"\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Estado 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Respuesta JSON con ok=false\", () => pm.expect(pm.response.json().ok).to.eql(false));",
+                  "pm.test(\"Incluye mensaje de error\", () => pm.expect(pm.response.json().mensaje).to.be.a(\"string\").and.not.empty);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear con créditos inválidos",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}api/cursos",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"codigo\": \"PM-X{{run_id}}\", \"nombre\": \"Inválido\", \"creditos\": 0}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Estado 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Respuesta JSON con ok=false\", () => pm.expect(pm.response.json().ok).to.eql(false));",
+                  "pm.test(\"Incluye mensaje de error\", () => pm.expect(pm.response.json().mensaje).to.be.a(\"string\").and.not.empty);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear curso",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}api/cursos",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"codigo\": \"PM-{{run_id}}\", \"nombre\": \"Curso Postman {{run_id}}\", \"creditos\": 3}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Estado 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Respuesta JSON con ok=true\", () => pm.expect(pm.response.json().ok).to.eql(true));",
+                  "if (pm.response.code === 201) { pm.collectionVariables.set(\"curso_id\", pm.response.json().curso.id); }",
+                  "pm.test(\"Devuelve el id creado\", () => pm.expect(pm.response.json().curso.id).to.be.a(\"number\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear curso duplicado",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}api/cursos",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"codigo\": \"PM-{{run_id}}\", \"nombre\": \"Curso Postman {{run_id}}\", \"creditos\": 3}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Estado 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"Respuesta JSON con ok=false\", () => pm.expect(pm.response.json().ok).to.eql(false));",
+                  "pm.test(\"Incluye mensaje de error\", () => pm.expect(pm.response.json().mensaje).to.be.a(\"string\").and.not.empty);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Editar curso",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}api/cursos/{{curso_id}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"codigo\": \"PM-{{run_id}}\", \"nombre\": \"Curso Editado {{run_id}}\", \"creditos\": 4}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Estado 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Respuesta JSON con ok=true\", () => pm.expect(pm.response.json().ok).to.eql(true));",
+                  "pm.test(\"Guarda los nuevos créditos\", () => pm.expect(pm.response.json().curso.creditos).to.eql(4));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar cursos tras crear",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}api/cursos"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Estado 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Respuesta JSON con ok=true\", () => pm.expect(pm.response.json().ok).to.eql(true));",
+                  "pm.test(\"La lista contiene el registro de la prueba\", () => {",
+                  "    const ids = pm.response.json().cursos.map(x => x.id);",
+                  "    pm.expect(ids).to.include(Number(pm.collectionVariables.get(\"curso_id\")));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "5. Matrículas",
+      "item": [
+        {
+          "name": "Matricular con datos vacíos",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}api/matriculas",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Estado 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Respuesta JSON con ok=false\", () => pm.expect(pm.response.json().ok).to.eql(false));",
+                  "pm.test(\"Incluye mensaje de error\", () => pm.expect(pm.response.json().mensaje).to.be.a(\"string\").and.not.empty);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Matricular estudiante",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}api/matriculas",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"estudiante_id\": {{estudiante_id}}, \"curso_id\": {{curso_id}}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Estado 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Respuesta JSON con ok=true\", () => pm.expect(pm.response.json().ok).to.eql(true));",
+                  "if (pm.response.code === 201) { pm.collectionVariables.set(\"matricula_id\", pm.response.json().matricula.id); }",
+                  "pm.test(\"Devuelve el id creado\", () => pm.expect(pm.response.json().matricula.id).to.be.a(\"number\"));",
+                  "pm.test(\"Queda en estado activo\", () => pm.expect(pm.response.json().matricula.estado).to.eql(\"activo\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Matrícula duplicada",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}api/matriculas",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"estudiante_id\": {{estudiante_id}}, \"curso_id\": {{curso_id}}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Estado 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"Respuesta JSON con ok=false\", () => pm.expect(pm.response.json().ok).to.eql(false));",
+                  "pm.test(\"Incluye mensaje de error\", () => pm.expect(pm.response.json().mensaje).to.be.a(\"string\").and.not.empty);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cursos del estudiante",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}api/matriculas/estudiante/{{estudiante_id}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Estado 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Respuesta JSON con ok=true\", () => pm.expect(pm.response.json().ok).to.eql(true));",
+                  "pm.test(\"La lista contiene el registro de la prueba\", () => {",
+                  "    const ids = pm.response.json().cursos.map(x => x.curso_id);",
+                  "    pm.expect(ids).to.include(Number(pm.collectionVariables.get(\"curso_id\")));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Estudiantes del curso",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}api/matriculas/curso/{{curso_id}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Estado 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Respuesta JSON con ok=true\", () => pm.expect(pm.response.json().ok).to.eql(true));",
+                  "pm.test(\"La lista contiene el registro de la prueba\", () => {",
+                  "    const ids = pm.response.json().estudiantes.map(x => x.estudiante_id);",
+                  "    pm.expect(ids).to.include(Number(pm.collectionVariables.get(\"estudiante_id\")));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Desmatricular",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{base_url}}api/matriculas/{{matricula_id}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Estado 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Respuesta JSON con ok=true\", () => pm.expect(pm.response.json().ok).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Verificar desmatrícula",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}api/matriculas/estudiante/{{estudiante_id}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Estado 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Respuesta JSON con ok=true\", () => pm.expect(pm.response.json().ok).to.eql(true));",
+                  "pm.test(\"La lista ya no contiene el registro de la prueba\", () => {",
+                  "    const ids = pm.response.json().cursos.map(x => x.curso_id);",
+                  "    pm.expect(ids).to.not.include(Number(pm.collectionVariables.get(\"curso_id\")));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "6. Limpieza",
+      "item": [
+        {
+          "name": "Eliminar estudiante de prueba",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{base_url}}api/estudiantes/{{estudiante_id}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Estado 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Respuesta JSON con ok=true\", () => pm.expect(pm.response.json().ok).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Estudiante ya no existe",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}api/estudiantes/{{estudiante_id}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Estado 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Respuesta JSON con ok=false\", () => pm.expect(pm.response.json().ok).to.eql(false));",
+                  "pm.test(\"Incluye mensaje de error\", () => pm.expect(pm.response.json().mensaje).to.be.a(\"string\").and.not.empty);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Eliminar curso de prueba",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{base_url}}api/cursos/{{curso_id}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Estado 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Respuesta JSON con ok=true\", () => pm.expect(pm.response.json().ok).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Curso ya no existe",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}api/cursos/{{curso_id}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Estado 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Respuesta JSON con ok=false\", () => pm.expect(pm.response.json().ok).to.eql(false));",
+                  "pm.test(\"Incluye mensaje de error\", () => pm.expect(pm.response.json().mensaje).to.be.a(\"string\").and.not.empty);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "7. Logout",
+      "item": [
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{base_url}}api/auth/logout"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Estado 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Respuesta JSON con ok=true\", () => pm.expect(pm.response.json().ok).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Acceso tras logout",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}api/estudiantes"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Estado 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Respuesta JSON con ok=false\", () => pm.expect(pm.response.json().ok).to.eql(false));",
+                  "pm.test(\"Incluye mensaje de error\", () => pm.expect(pm.response.json().mensaje).to.be.a(\"string\").and.not.empty);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

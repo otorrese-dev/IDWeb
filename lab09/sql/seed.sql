@@ -1,5 +1,5 @@
 INSERT INTO estudiantes (nombre, email, carrera) VALUES
-    ('Omar Torres Escalante', 'otorrese@unsa.edu.pe', 'Ingeniería de Sistemas'),
+    ('Omar Torres Escalante', 'otorrese@unsa.edu.pe', 'Ingeniería de Sistemas');
 
 INSERT INTO cursos (codigo, nombre, creditos) VALUES
     ('IS-101', 'Introducción al Desarrollo Web', 4),

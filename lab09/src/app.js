@@ -31,6 +31,12 @@ app.use(
 
 app.use(express.json());
 
+// Express 5 deja req.body como undefined si la petición no trae cuerpo
+app.use((req, res, next) => {
+    req.body ??= {};
+    next();
+});
+
 app.use(
     session({
         store: new PgSession({
