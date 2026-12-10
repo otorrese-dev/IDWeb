@@ -5,7 +5,7 @@ import connectPgSimple from 'connect-pg-simple';
 import dotenv from 'dotenv';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import pool from './config/db.js';
+import { pool } from './config/db.js';
 import { errorHandler } from './middlewares/error.middleware.js';
 import apiRoutes from './routes/index.routes.js';
 
@@ -36,7 +36,7 @@ app.use(
         store: new PgSession({
             pool,
             tableName: 'user_sessions',
-            createTableIfMissing: true,
+            createTableIfMissing: false,
         }),
         name: 'lab09.sid',
         secret: process.env.SESSION_SECRET || 'clave_desarrollo_lab09',
